@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Borrar tu cuenta · Kilómetro</title>
+<style>
+  :root { --fondo: #13233f; --texto: #1a2235; --suave: #4b566d; --papel: #f6f0e3; --no: #d8473a; }
+  body { margin: 0; background: var(--fondo); font: 17px/1.6 system-ui, "Segoe UI", sans-serif; color: var(--texto); }
+  main { max-width: 640px; margin: 0 auto; padding: 32px 16px 56px; }
+  article { background: var(--papel); border-radius: 20px; padding: 28px 24px; }
+  h1 { margin: 0 0 8px; font-size: 26px; line-height: 1.2; }
+  h2 { margin: 24px 0 6px; font-size: 18px; }
+  p, li { color: var(--suave); }
+  a { color: #2f6fd0; }
+  button { font: 700 17px system-ui, sans-serif; border: 0; border-radius: 999px; padding: 13px 24px; cursor: pointer; background: #121a2b; color: #fff; }
+  button.peligro { background: var(--no); }
+  button:disabled { opacity: .6; cursor: wait; }
+  .caja { background: #fff; border-radius: 14px; padding: 16px; margin: 16px 0; }
+  .estado { font-weight: 700; color: var(--texto); }
+  .error { color: var(--no); font-weight: 700; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+<article>
+  <h1>Borrar tu cuenta de Kilómetro</h1>
+  <p>Esta página borra tu cuenta del <b>juego en línea</b> de Kilómetro, aunque ya no tengas la app instalada.</p>
+
+  <h2>Qué se borra</h2>
+  <ul>
+    <li>Tu cuenta del juego en línea (el acceso con Google).</li>
+    <li>Tu nombre en el juego y tus estadísticas: partidas, victorias y kilómetros.</li>
+    <li>Tu lista de amigos (también desapareces de la lista de tus amigos), tus solicitudes de amistad, tus invitaciones, tu lista de bloqueados, los reportes que hiciste y el registro de tus teléfonos para avisos.</li>
+    <li>Tu lugar en todas las salas de juego donde estés.</li>
+  </ul>
+  <p>Se borra de inmediato y no se puede deshacer. Tu cuenta de Google <b>no</b> se borra: solo deja de estar ligada a Kilómetro.</p>
+
+  <div class="caja">
+    <div id="paso1">
+      <p>1. Entra con la misma cuenta de Google que usas en el juego:</p>
+      <button id="entrar" type="button">Entrar con Google</button>
+    </div>
+    <div id="paso2" hidden>
+      <p class="estado" id="quien"></p>
+      <p>2. Si de verdad quieres borrar tu cuenta:</p>
+      <button id="borrar" class="peligro" type="button">Borrar mi cuenta</button>
+    </div>
+    <p class="estado" id="listo" hidden>Tu cuenta y tus datos del juego en línea se borraron.</p>
+    <p class="error" id="error" role="alert"></p>
+  </div>
+
+  <h2>Otras formas</h2>
+  <p>En la app: <b>Jugar en línea → Borrar mi cuenta</b>. O escríbenos a <b>zurielatr@gmail.com</b> desde el correo de tu cuenta de Google y la borramos por ti en un máximo de 30 días.</p>
+  <p><a href="privacidad.html">Política de privacidad</a></p>
+</article>
+</main>
+
+<script type="module">
+  // Mismo proyecto de Firebase que la app (estos datos son públicos; la seguridad la dan las reglas).
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js';
+  import { getAuth, GoogleAuthProvider, signInWithPopup, deleteUser, signOut } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
+  import { getFirestore, collection, query, where, getDocs, getDoc, doc, runTransaction, writeBatch } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';
+
+  const app = initializeApp({
+    apiKey: 'AIzaSyD_9sGlOYWDgTujYLmDh8qn00cuG3TryBM',
+    authDomain: 'kilometro-50638.firebaseapp.com',
+    projectId: 'kilometro-50638',
+    appId: '1:649400342304:web:2b7893fb4c6f68baf1e945'
+  });
+  const auth = getAuth(app), db = getFirestore(app);
+  const $ = id => document.getElementById(id);
+  const error = m => { $('error').textContent = m; };
+
+  // Sale de una sala (igual que la app): si era su turno pasa al siguiente; si queda uno, ese gana.
+  async function salir(ref, uid) {
+    await runTransaction(db, async t => {
+      const s = await t.get(ref);
+      if (!s.exists()) return;
+      const d = s.data();
+      if (!d.jugadores?.[uid]) return;
+      const uids = d.uids.filter(x => x !== uid);
+      if (!uids.length) { t.delete(ref); return; }
+      const jugadores = { ...d.jugadores }; delete jugadores[uid];
+      const cambios = { jugadores, uids };
+      if (d.anfitrion === uid) cambios.anfitrion = uids[0];
+      if (d.estado === 'jugando') {
+        const i = d.orden.indexOf(uid), orden = d.orden.filter(x => x !== uid);
+        let turno = d.turno;
+        if (i >= 0 && i < turno) turno--; else if (i === turno) cambios.jugada = null;
+        if (turno >= orden.length) turno = 0;
+        Object.assign(cambios, { orden, turno });
+        if (orden.length < 2) Object.assign(cambios, { estado: 'fin', ganador: orden[0] || null, jugada: null, abandono: true });
+      }
+      t.update(ref, cambios);
+    });
+  }
+
+  // Borra amistades (de las dos listas), solicitudes, invitaciones, el nombre reservado y el perfil (igual que la app).
+  async function borrarDatos(uid) {
+    const col = (...c) => collection(db, ...c);
+    const [amigos, sDe, sPara, iDe, iPara, perfil, bloq, rep] = await Promise.all([
+      getDocs(col('usuarios', uid, 'amigos')),
+      getDocs(query(col('solicitudes'), where('de', '==', uid))),
+      getDocs(query(col('solicitudes'), where('para', '==', uid))),
+      getDocs(query(col('invitaciones'), where('de', '==', uid))),
+      getDocs(query(col('invitaciones'), where('para', '==', uid))),
+      getDoc(doc(db, 'usuarios', uid)),
+      getDocs(col('usuarios', uid, 'bloqueados')),
+      getDocs(query(col('reportes'), where('de', '==', uid)))
+    ]);
+    const refs = [];
+    for (const a of amigos.docs) refs.push(doc(db, 'usuarios', a.id, 'amigos', uid), a.ref);
+    for (const s of [sDe, sPara, iDe, iPara, bloq, rep]) refs.push(...s.docs.map(d => d.ref));
+    for (let i = 0; i < refs.length; i += 400) {
+      const b = writeBatch(db);
+      refs.slice(i, i + 400).forEach(r => b.delete(r));
+      await b.commit();
+    }
+    const b = writeBatch(db), clave = perfil.exists() ? perfil.data().clave : null;
+    if (clave) b.delete(doc(db, 'nombres', clave));
+    b.delete(doc(db, 'avisos', uid));
+    b.delete(doc(db, 'usuarios', uid));
+    await b.commit();
+  }
+
+  $('entrar').onclick = async () => {
+    error('');
+    try {
+      const r = await signInWithPopup(auth, new GoogleAuthProvider());
+      $('quien').textContent = `Entraste como ${r.user.email}.`;
+      $('paso1').hidden = true; $('paso2').hidden = false;
+    } catch (e) {
+      if (!String(e.code).includes('popup-closed')) error('No se pudo entrar. Intenta de nuevo.');
+    }
+  };
+
+  $('borrar').onclick = async () => {
+    if (!confirm('¿Seguro? Se borran tu cuenta del juego, tu nombre, tus partidas, tus kilómetros y tu lista de amigos. No se puede deshacer.')) return;
+    const u = auth.currentUser; if (!u) return;
+    $('borrar').disabled = true; error('');
+    try {
+      const salas = await getDocs(query(collection(db, 'salas'), where('uids', 'array-contains', u.uid)));
+      for (const s of salas.docs) await salir(s.ref, u.uid).catch(() => {});
+      await borrarDatos(u.uid);
+      await deleteUser(u);
+      $('paso2').hidden = true; $('listo').hidden = false;
+    } catch (e) {
+      $('borrar').disabled = false;
+      error('No se pudo borrar. Cierra esta página, vuelve a entrar e intenta otra vez, o escríbenos al correo de contacto.');
+      await signOut(auth).catch(() => {});
+    }
+  };
+</script>
+</body>
+</html>
