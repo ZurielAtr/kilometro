@@ -1,0 +1,36 @@
+/* Páginas públicas de Kilómetro: cartel de carrera retro, igual que el juego. */
+@font-face { font-family: Bungee; src: url(bungee.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Bricolage; src: url(bricolage.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+:root {
+  --noche: #1a1645; --tinta: #17143d; --sombra: #07061a; --crema: #fff1dc; --papel: #fffaf0; --suave: #c3bdea; --gris: #625c81;
+  --rosa: #ff3d7f; --amarillo: #ffc21a; --azul: #5c86ff;
+  --franja: linear-gradient(90deg, #ff3d7f 0 16.66%, #1fb874 0 33.33%, #ffc21a 0 50%, #1d4dff 0 66.66%, #ff6a2c 0 83.33%, #8a4dff 0);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100vh; background: var(--noche); color: var(--crema); font: 600 18px/1.5 Bricolage, "Segoe UI", system-ui, sans-serif; overflow-x: hidden; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1;
+  background: repeating-conic-gradient(from 0deg at 50% 30%, rgba(255, 241, 220, .06) 0 7.5deg, transparent 7.5deg 15deg); }
+.franja { height: 12px; background: var(--franja); }
+main { max-width: 960px; margin: 0 auto; padding: 36px 20px 48px; text-align: center; }
+.icono { width: 120px; height: 120px; border-radius: 28px; border: 4px solid var(--sombra); box-shadow: 6px 6px 0 var(--sombra); }
+h1 { font: 400 clamp(36px, 11vw, 76px)/1 Bungee, "Arial Black", sans-serif; margin: 24px 0 12px; text-shadow: 4px 4px 0 var(--sombra); text-wrap: balance; }
+h1 i { font-style: normal; }
+.invita h1 { font-size: clamp(30px, 8.5vw, 52px); color: var(--amarillo); }
+.lema { max-width: 34em; margin: 0 auto 26px; color: var(--suave); text-wrap: balance; }
+.boton { display: inline-block; padding: 16px 28px; border-radius: 16px; border: 3px solid var(--sombra); box-shadow: 5px 5px 0 var(--sombra);
+  background: var(--rosa); color: var(--tinta); font: 400 19px/1.2 Bungee, "Arial Black", sans-serif; text-decoration: none; }
+.boton:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--sombra); }
+.boton.claro { background: var(--crema); color: var(--tinta); font-size: 16px; padding: 13px 22px; }
+a:focus-visible { outline: 4px solid var(--amarillo); outline-offset: 3px; }
+.botones { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.nota { color: var(--suave); font-size: 16px; margin: 20px auto 0; max-width: 32em; }
+.codigo { display: inline-block; margin: 0 0 24px; padding: 8px 20px; background: var(--crema); color: var(--tinta); border: 3px solid var(--sombra); border-radius: 12px;
+  font: 400 34px/1.2 Bungee, "Arial Black", sans-serif; letter-spacing: .16em; text-indent: .16em; }
+.capturas { display: grid; grid-template-columns: repeat(3, minmax(0, 240px)); justify-content: center; gap: 18px; margin: 48px 0 40px; }
+.capturas img { width: 100%; height: auto; display: block; border-radius: 18px; border: 4px solid var(--sombra); box-shadow: 6px 6px 0 var(--sombra); }
+@media (max-width: 560px) { .capturas { gap: 10px; } .capturas img { border-width: 2px; border-radius: 10px; box-shadow: 3px 3px 0 var(--sombra); } }
+.datos { list-style: none; padding: 0; margin: 0 auto 40px; max-width: 30em; text-align: left; display: grid; gap: 14px; }
+.datos b { color: var(--amarillo); }
+nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; font-size: 16px; }
+nav a { color: var(--crema); padding: 8px 0; }

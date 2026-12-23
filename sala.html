@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>¡Te invitan a jugar Kilómetro!</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="¡Te invitan a jugar Kilómetro!">
+<meta property="og:description" content="Toca para entrar a la sala. Si no tienes el juego, lo descargas gratis.">
+<meta property="og:image" content="https://zurielatr.github.io/kilometro/arte/tarjeta.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icono-512.png">
+<link rel="stylesheet" href="arte/cartel.css">
+</head>
+<body class="invita" data-tipo="sala">
+<div class="franja"></div>
+<main>
+  <img class="icono" src="icono-512.png" alt="Kilómetro" width="120" height="120">
+  <h1>¡Te invitan a jugar!</h1>
+  <p class="lema">Kilómetro es un juego de preguntas: tiras el dado, respondes y ganas si llegas primero a la meta.</p>
+  <p class="codigo" id="codigo" hidden></p>
+  <div class="botones">
+    <a class="boton" id="abrir" href="#">Entrar a la sala</a>
+    <a class="boton claro" id="descargar" href="https://play.google.com/store/apps/details?id=com.kilometro.trivia">Descargar en Google Play</a>
+  </div>
+  <p class="nota" id="nota">¿No tienes el juego? Descárgalo aquí y ábrelo: entras directo a la sala. Si no pasa, toca «Tengo código» y escríbelo.</p>
+</main>
+<script src="arte/invitacion.js"></script>
+</body>
+</html>

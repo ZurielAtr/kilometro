@@ -32,7 +32,7 @@
   <ul>
     <li>Tu cuenta del juego en línea (el acceso con Google).</li>
     <li>Tu nombre en el juego y tus estadísticas: partidas, victorias y kilómetros.</li>
-    <li>Tu lista de amigos (también desapareces de la lista de tus amigos), tus solicitudes de amistad, tus invitaciones, tu lista de bloqueados, los reportes que hiciste y el registro de tus teléfonos para avisos.</li>
+    <li>Tu lista de amigos (también desapareces de la lista de tus amigos), tus solicitudes de amistad, tus invitaciones, tus enlaces de amistad, tu lista de bloqueados, los reportes que hiciste y el registro de tus teléfonos para avisos.</li>
     <li>Tu lugar en todas las salas de juego donde estés.</li>
   </ul>
   <p>Se borra de inmediato y no se puede deshacer. Tu cuenta de Google <b>no</b> se borra: solo deja de estar ligada a Kilómetro.</p>
@@ -100,7 +100,7 @@
   // Borra amistades (de las dos listas), solicitudes, invitaciones, el nombre reservado y el perfil (igual que la app).
   async function borrarDatos(uid) {
     const col = (...c) => collection(db, ...c);
-    const [amigos, sDe, sPara, iDe, iPara, perfil, bloq, rep] = await Promise.all([
+    const [amigos, sDe, sPara, iDe, iPara, perfil, bloq, rep, enl] = await Promise.all([
       getDocs(col('usuarios', uid, 'amigos')),
       getDocs(query(col('solicitudes'), where('de', '==', uid))),
       getDocs(query(col('solicitudes'), where('para', '==', uid))),
@@ -108,11 +108,12 @@
       getDocs(query(col('invitaciones'), where('para', '==', uid))),
       getDoc(doc(db, 'usuarios', uid)),
       getDocs(col('usuarios', uid, 'bloqueados')),
-      getDocs(query(col('reportes'), where('de', '==', uid)))
+      getDocs(query(col('reportes'), where('de', '==', uid))),
+      getDocs(query(col('enlaces'), where('uid', '==', uid)))
     ]);
     const refs = [];
     for (const a of amigos.docs) refs.push(doc(db, 'usuarios', a.id, 'amigos', uid), a.ref);
-    for (const s of [sDe, sPara, iDe, iPara, bloq, rep]) refs.push(...s.docs.map(d => d.ref));
+    for (const s of [sDe, sPara, iDe, iPara, bloq, rep, enl]) refs.push(...s.docs.map(d => d.ref));
     for (let i = 0; i < refs.length; i += 400) {
       const b = writeBatch(db);
       refs.slice(i, i + 400).forEach(r => b.delete(r));

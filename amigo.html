@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>¡Juega conmigo en Kilómetro!</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="¡Juega conmigo en Kilómetro!">
+<meta property="og:description" content="Toca para que seamos amigos en el juego. Si no lo tienes, lo descargas gratis.">
+<meta property="og:image" content="https://zurielatr.github.io/kilometro/arte/tarjeta.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icono-512.png">
+<link rel="stylesheet" href="arte/cartel.css">
+</head>
+<body class="invita" data-tipo="amigo">
+<div class="franja"></div>
+<main>
+  <img class="icono" src="icono-512.png" alt="Kilómetro" width="120" height="120">
+  <h1>¡Tienes un amigo en Kilómetro!</h1>
+  <p class="lema">Abre el enlace en el juego y quedan de amigos. Así se invitan a jugar y ven quién está conectado.</p>
+  <p class="codigo" id="codigo" hidden></p>
+  <div class="botones">
+    <a class="boton" id="abrir" href="#">Agregar amigo</a>
+    <a class="boton claro" id="descargar" href="https://play.google.com/store/apps/details?id=com.kilometro.trivia">Descargar en Google Play</a>
+  </div>
+  <p class="nota" id="nota">¿No tienes el juego? Descárgalo aquí y ábrelo: tu amigo se agrega cuando entres con tu cuenta. Si no pasa, vuelve a tocar el enlace.</p>
+</main>
+<script src="arte/invitacion.js"></script>
+</body>
+</html>
